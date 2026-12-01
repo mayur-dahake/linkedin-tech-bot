@@ -10,5 +10,6 @@
   "IExceptionHandler in ASP.NET Core 8",
   "Memory<T> and ReadOnlySpan<T> Slicing",
   "HybridCache in .NET 9",
-  "Custom Compound Assignment Operators in C# 14 / .NET 10"
+  "Custom Compound Assignment Operators in C# 14 / .NET 10",
+  "Pattern Matching on Spans and UTF-8 Literals in C# 15 / .NET 11"
 ]
