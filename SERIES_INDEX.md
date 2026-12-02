@@ -5,7 +5,7 @@
 | Day | Topic | Article | Published |
 | :--- | :--- | :--- | :--- |
 | :--- | :--- | :--- | :--- |
-| Day 14 | Pattern Matching on Spans and UTF-8 Literals in C# 15 / .NET 11 | [Read on Dev.to](https://dev.to/maayurdahake/pattern-matching-on-spans-and-utf-8-literals-in-c-15-net-11-l14) | 2026-12-01 |
+| Day 15 | Auto-Default Struct Constructors in C# 14 / .NET 10 | [Read on Dev.to](https://dev.to/maayurdahake/auto-default-struct-constructors-in-c-14-net-10-4n0d) | 2026-12-02 |
 
 ## Angular
 
