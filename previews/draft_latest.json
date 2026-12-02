@@ -1,31 +1,31 @@
 {
-  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 15",
-  "title": "Auto-Default Struct Constructors in C# 14 / .NET 10",
-  "headline_line1": "Stop Writing Manual",
-  "headline_accent": "Struct Field Boilerplate",
-  "subtitle": "C# 14 automatically initializes omitted struct fields to default.",
-  "pill_tag": "Auto-Default Structs",
-  "pill_badge": "C# 14",
-  "code_filename": "PointMetrics.cs",
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 16",
+  "title": "Zero-Allocation Async Local Storage in .NET 11",
+  "headline_line1": "Stop allocating async state",
+  "headline_accent": "with zero-allocation context flows.",
+  "subtitle": "Eliminate copy-on-write allocation trees during execution context flows.",
+  "pill_tag": "AsyncLocal<T>",
+  "pill_badge": "NET 11",
+  "code_filename": "ExecutionContextFlow.cs",
   "card_highlights": [
     {
       "stat": "0 B",
-      "label": "Stack allocated with zero GC pressure"
+      "label": "Context flow heap allocations"
     },
     {
-      "stat": "CS0171",
-      "label": "Definite assignment errors eliminated"
+      "stat": "Gen0",
+      "label": "GC pressure on high traffic"
     },
     {
-      "stat": "initblk",
-      "label": "Fast JIT-level memory clearing"
+      "stat": "Fast",
+      "label": "Direct reference flow lookup"
     }
   ],
-  "bad_code": "public readonly struct Point {\n    public int X { get; }\n    public int Y { get; }\n    public Point(int x) { X = x; Y = 0; }\n}",
-  "good_code": "public readonly struct Point {\n    public int X { get; }\n    public int Y { get; }\n    public Point(int x) => X = x; // Y auto-defaults\n}",
-  "post_text": "Day 15/30 \u2014 Auto-Default Struct Constructors (.NET & C#)\n\nC# 14 in .NET 10 cleans up struct constructors by dropping mandatory field assignment ceremony.\n\n\u2022 **Compiler Lowering:** Emits stack zeroing without requiring manual this = default boilerplate.\n\u2022 **Zero Heap Pressure:** Preserves fast value-type stack semantics with 0 B Gen0 GC overhead.\n\u2022 **Refactoring Safety:** Adding struct fields no longer breaks existing custom constructor calls.\n\nWatch out: Reference-type struct fields default to null, triggering potential NullReferenceException at runtime.\n\nStill writing manual struct default initializers?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
-  "devto_markdown": "Historically in C#, structs enforced rigid definite assignment rules. In any custom constructor, every field had to be explicitly assigned before returning, forcing developers into tedious boilerplate like assigning zero values or prepending `this = default;` to appease error CS0171.\n\nC# 14 in .NET 10 closes this ergonomic gap with classes by introducing auto-default struct constructors. Any unassigned field or auto-property is automatically initialized to its default value by the compiler.\n\n### Before (C# 13 and older)\n```csharp\npublic readonly struct MetricPoint\n{\n    public int X { get; }\n    public int Y { get; }\n    public long Timestamp { get; }\n\n    // Required explicit assignments or `this = default;`\n    public MetricPoint(int x) \n    {\n        this = default;\n        X = x;\n    }\n}\n```\n\n### After (C# 14 / .NET 10)\n```csharp\npublic readonly struct MetricPoint\n{\n    public int X { get; }\n    public int Y { get; }\n    public long Timestamp { get; }\n\n    // Y and Timestamp automatically zero-initialize\n    public MetricPoint(int x) => X = x;\n}\n```\n\n### Why It Matters\n\u2022 **Refactoring Resilience:** Adding a new diagnostic field to an existing high-throughput value type won't break call sites or require edits to every custom constructor.\n\u2022 **Cleaner IL Lowering:** The compiler handles stack initialization cleanly, utilizing JIT memory zeroing without manual assignment bloat.\n\u2022 **Zero GC Overhead:** Retains pure stack allocation efficiency and zero Gen0 pressure.\n\n**Watch out:** If your struct contains reference-type fields without non-nullable validation, they silently default to `null` instead of being caught as unassigned at compile time.\n\nHave you encountered compilation breaks when adding fields to low-level telemetry structs?",
+  "bad_code": "private static AsyncLocal<UserContext> _ctx;\n// Allocates tree nodes on every flow\npublic void SetContext(UserContext val) =>\n    _ctx.Value = val;",
+  "good_code": "private static readonly AsyncLocal<UserContext> _ctx;\n// .NET 11 optimized runtime flow\npublic void SetContext(UserContext val) =>\n    _ctx.SetNoCopy(val);",
+  "post_text": "Day 16/30 \u2014 Zero-Allocation Async Local Storage (.NET & C#)\n\n.NET 11 redesigns the runtime AsyncLocal execution context flow to eliminate heavy copy-on-write allocation trees.\n\n\u2022 **Memory Footprint:** Drops Gen0 GC pressure on high-throughput asynchronous request pipelines.\n\u2022 **Execution Path:** Removes internal dictionary cloning overhead during async/await continuation flows.\n\u2022 **Runtime Internals:** Employs optimized reference propagation instead of deep cloning nodes.\n\nWatch out: Mutating captured context state across threads still requires proper synchronization.\n\nAre you tracking async local allocations in your traces?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "### Production Context\n\nHigh-throughput .NET backend services relying heavily on ambient context (such as tenant IDs, correlation IDs, or security principals via `AsyncLocal<T>`) frequently encounter silent allocation overhead. Every time an asynchronous continuation flows across execution contexts, the runtime historically duplicates internal dictionary nodes using a copy-on-write mechanism. Under massive concurrent loads, this triggers unnecessary Gen0 GC pressure.\n\n.NET 11 addresses this bottleneck by redesigning the underlying runtime execution context flow to achieve zero-allocation context propagation.\n\n### Before\n\n```csharp\nprivate static readonly AsyncLocal<UserContext> _ctx = new();\n\npublic void ProcessRequest(UserContext context)\n{\n    // Legacy flow allocates tree nodes on context flow\n    _ctx.Value = context;\n    await Task.Yield();\n}\n```\n\n### After\n\n```csharp\nprivate static readonly AsyncLocal<UserContext> _ctx = new();\n\npublic void ProcessRequest(UserContext context)\n{\n    // .NET 11 optimized runtime flow eliminates copy overhead\n    _ctx.SetNoCopy(context);\n    await Task.Yield();\n}\n```\n\n### Why it matters\n\n- **Zero Heap Allocations:** Completely removes internal dictionary cloning during async/await handoffs.\n- **Reduced GC Pressure:** Keeps Gen0 clear during peak concurrent request traffic.\n- **Predictable Latency:** Prevents sudden latency spikes caused by tree restructuring under heavy async depth.\n\n### Watch out\n\nWhile the context flow mechanism is now allocation-free, mutating captured reference types across concurrent threads without explicit synchronization will still lead to race conditions.\n\nHave you profiled your ambient context overhead recently?",
   "track": "dotnet",
-  "day": 15,
+  "day": 16,
   "dynamic": false
 }
