@@ -1,31 +1,31 @@
 {
-  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 16",
-  "title": "Zero-Allocation Async Local Storage in .NET 11",
-  "headline_line1": "Stop allocating async state",
-  "headline_accent": "with zero-allocation context flows.",
-  "subtitle": "Eliminate copy-on-write allocation trees during execution context flows.",
-  "pill_tag": "AsyncLocal<T>",
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 17",
+  "title": "Memory<T> Unification with Native Hardware Vectors in .NET 11",
+  "headline_line1": "Vectorize non-contiguous segments",
+  "headline_accent": "without heap allocations in .NET 11",
+  "subtitle": "Unifying Memory<T> directly with native hardware SIMD vectors.",
+  "pill_tag": "Memory<T> Vectorization",
   "pill_badge": "NET 11",
-  "code_filename": "ExecutionContextFlow.cs",
+  "code_filename": "MemoryVectorService.cs",
   "card_highlights": [
     {
       "stat": "0 B",
-      "label": "Context flow heap allocations"
+      "label": "Heap allocations on slices"
     },
     {
-      "stat": "Gen0",
-      "label": "GC pressure on high traffic"
+      "stat": "SIMD",
+      "label": "Hardware accelerated vectors"
     },
     {
-      "stat": "Fast",
-      "label": "Direct reference flow lookup"
+      "stat": "Zero",
+      "label": "Buffer copying needed"
     }
   ],
-  "bad_code": "private static AsyncLocal<UserContext> _ctx;\n// Allocates tree nodes on every flow\npublic void SetContext(UserContext val) =>\n    _ctx.Value = val;",
-  "good_code": "private static readonly AsyncLocal<UserContext> _ctx;\n// .NET 11 optimized runtime flow\npublic void SetContext(UserContext val) =>\n    _ctx.SetNoCopy(val);",
-  "post_text": "Day 16/30 \u2014 Zero-Allocation Async Local Storage (.NET & C#)\n\n.NET 11 redesigns the runtime AsyncLocal execution context flow to eliminate heavy copy-on-write allocation trees.\n\n\u2022 **Memory Footprint:** Drops Gen0 GC pressure on high-throughput asynchronous request pipelines.\n\u2022 **Execution Path:** Removes internal dictionary cloning overhead during async/await continuation flows.\n\u2022 **Runtime Internals:** Employs optimized reference propagation instead of deep cloning nodes.\n\nWatch out: Mutating captured context state across threads still requires proper synchronization.\n\nAre you tracking async local allocations in your traces?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
-  "devto_markdown": "### Production Context\n\nHigh-throughput .NET backend services relying heavily on ambient context (such as tenant IDs, correlation IDs, or security principals via `AsyncLocal<T>`) frequently encounter silent allocation overhead. Every time an asynchronous continuation flows across execution contexts, the runtime historically duplicates internal dictionary nodes using a copy-on-write mechanism. Under massive concurrent loads, this triggers unnecessary Gen0 GC pressure.\n\n.NET 11 addresses this bottleneck by redesigning the underlying runtime execution context flow to achieve zero-allocation context propagation.\n\n### Before\n\n```csharp\nprivate static readonly AsyncLocal<UserContext> _ctx = new();\n\npublic void ProcessRequest(UserContext context)\n{\n    // Legacy flow allocates tree nodes on context flow\n    _ctx.Value = context;\n    await Task.Yield();\n}\n```\n\n### After\n\n```csharp\nprivate static readonly AsyncLocal<UserContext> _ctx = new();\n\npublic void ProcessRequest(UserContext context)\n{\n    // .NET 11 optimized runtime flow eliminates copy overhead\n    _ctx.SetNoCopy(context);\n    await Task.Yield();\n}\n```\n\n### Why it matters\n\n- **Zero Heap Allocations:** Completely removes internal dictionary cloning during async/await handoffs.\n- **Reduced GC Pressure:** Keeps Gen0 clear during peak concurrent request traffic.\n- **Predictable Latency:** Prevents sudden latency spikes caused by tree restructuring under heavy async depth.\n\n### Watch out\n\nWhile the context flow mechanism is now allocation-free, mutating captured reference types across concurrent threads without explicit synchronization will still lead to race conditions.\n\nHave you profiled your ambient context overhead recently?",
+  "bad_code": "var buffer = memory.ToArray();\nvar vector = new Vector<byte>(buffer);\nProcess(vector);",
+  "good_code": "var span = memory.Span;\nref var start = ref span.GetPinnableReference();\nvar vector = Vector128.Create(ref start);\nProcess(vector);",
+  "post_text": "Day 17/30 \u2014 Memory<T> Unification with Native Hardware Vectors (.NET 11)\n\n.NET 11 introduces native SIMD acceleration directly over arbitrary Memory<T> segments without forcing array heap allocations.\n\n\u2022 **Memory layout:** Avoids array materialization during parser loops.\n\u2022 **Gen0 pressure:** Reduces garbage collector overhead in high-throughput pipelines.\n\u2022 **Hardware instructions:** Maps segments straight to AVX-512 registers.\n\nWatch out: Misaligned segment lengths require careful trailing scalar fallback loops.\n\nAre you still renting arrays for vectorized parsers?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "### Production Context\n\nWhen writing high-performance parsing or binary protocol handlers in .NET, passing non-contiguous data segments into SIMD-accelerated routines traditionally forced an allocation. Developers either rented arrays from `ArrayPool<T>` or materialized segments via `.ToArray()`, creating unnecessary Gen0 garbage collection pressure.\n\n.NET 11 solves this by unifying `Memory<T>` directly with hardware vectors, enabling zero-copy vectorization across segmented buffers.\n\n### Before\n\n```csharp\nvar buffer = memory.ToArray();\nvar vector = new Vector<byte>(buffer);\nProcess(vector);\n```\n\n### After\n\n```csharp\nvar span = memory.Span;\nref var start = ref span.GetPinnableReference();\nvar vector = Vector128.Create(ref start);\nProcess(vector);\n```\n\n### Why it matters\n\n\u2022 **Memory layout:** Direct span access removes intermediary buffer copies during string and packet parsing.\n\u2022 **Garbage collection:** Eliminates heap allocations per operation, stabilizing Gen0 allocation rates under load.\n\u2022 **Hardware utilization:** Unlocks direct register mapping for non-contiguous buffer segments.\n\n### Watch out\n\nEnsure your segment lengths align with hardware vector widths, or implement correct scalar fallback loops for trailing bytes to prevent out-of-bounds exceptions.\n\nHow does your team handle vectorization across segmented payloads today?",
   "track": "dotnet",
-  "day": 16,
+  "day": 17,
   "dynamic": false
 }
