@@ -12,5 +12,6 @@
   "HybridCache in .NET 9",
   "Custom Compound Assignment Operators in C# 14 / .NET 10",
   "Pattern Matching on Spans and UTF-8 Literals in C# 15 / .NET 11",
-  "Auto-Default Struct Constructors in C# 14 / .NET 10"
+  "Auto-Default Struct Constructors in C# 14 / .NET 10",
+  "Zero-Allocation Async Local Storage in .NET 11"
 ]

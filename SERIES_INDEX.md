@@ -5,7 +5,7 @@
 | Day | Topic | Article | Published |
 | :--- | :--- | :--- | :--- |
 | :--- | :--- | :--- | :--- |
-| Day 15 | Auto-Default Struct Constructors in C# 14 / .NET 10 | [Read on Dev.to](https://dev.to/maayurdahake/auto-default-struct-constructors-in-c-14-net-10-4n0d) | 2026-12-02 |
+| Day 16 | Zero-Allocation Async Local Storage in .NET 11 | [Read on Dev.to](https://dev.to/maayurdahake/zero-allocation-async-local-storage-in-net-11-71e) | 2026-12-04 |
 
 ## Angular
 
