@@ -1,0 +1,31 @@
+{
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 18",
+  "title": "Native Dynamic PGO Tiering Optimization in .NET 10",
+  "headline_line1": "Optimize hot execution paths",
+  "headline_accent": "with zero runtime GC pauses.",
+  "subtitle": "Leveraging tier-0 instrumentation to specialize loops at native runtime speeds.",
+  "pill_tag": "Dynamic PGO",
+  "pill_badge": "NET 10",
+  "code_filename": "LoopOptimizer.cs",
+  "card_highlights": [
+    {
+      "stat": "Tier 0",
+      "label": "Instrumentation tracking hot paths"
+    },
+    {
+      "stat": "Native",
+      "label": "Specialized loop unrolling"
+    },
+    {
+      "stat": "0 ms",
+      "label": "Zero stop-the-world pauses"
+    }
+  ],
+  "bad_code": "for (int i = 0; i < data.Length; i++) {\n    ProcessItem(data[i]);\n}",
+  "good_code": "[MethodImpl(MethodImplOptions.AggressiveOptimization)]\nvoid ProcessHotLoop(ReadOnlySpan<byte> data) {\n    foreach (ref readonly var item in data) {\n        SpecializedHandler(item);\n    }\n}",
+  "post_text": "Day 18/30 \u2014 Native Dynamic PGO Tiering Optimization (.NET 10)\n\n.NET 10 deepens tiered JIT compilation by optimizing hot loops and unrolling execution paths without pause overhead.\n\n\u2022 **Runtime Instrumentation:** Tier 0 collects branch stats without locking the thread pool.\n\u2022 **JIT Specialization:** Tier 2 applies hardware-specific loop unrolling for known bounds.\n\u2022 **Allocation Profile:** Preserves low Gen0 counts during high-frequency telemetry passes.\n\nWatch out: Heavy dynamic code generation can temporarily increase native memory footprint before tier stabilization.\n\nHow do you profile hot loops in production?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "### Day 18: Native Dynamic PGO Tiering Optimization in .NET 10\n\nPerformance engineering often comes down to how the JIT compiler understands execution paths at runtime. In .NET 10, Dynamic Profile-Guided Optimization (PGO) has evolved to instrument hot loops during tier-0 execution, feeding precise branch probabilities directly into the tier-2 JIT compiler.\n\nUnlike traditional ahead-of-time approaches that guess execution frequencies, dynamic PGO watches your production code run. It identifies branches that execute 99% of the time and specializes the machine code accordingly\u2014unrolling loops and eliminating redundant bounds checks with zero stop-the-world pauses.\n\n### Before\n\n```csharp\nfor (int i = 0; i < data.Length; i++) {\n    ProcessItem(data[i]);\n}\n```\n\n### After\n\n```csharp\n[MethodImpl(MethodImplOptions.AggressiveOptimization)]\nvoid ProcessHotLoop(ReadOnlySpan<byte> data) {\n    foreach (ref readonly var item in data) {\n        SpecializedHandler(item);\n    }\n}\n```\n\n### Why it matters\n\n\u2022 **Runtime Instrumentation:** Tier-0 execution collects exact branch statistics without interrupting the thread pool.\n\u2022 **JIT Specialization:** Tier-2 compilation applies aggressive loop unrolling based on real production workloads.\n\u2022 **Allocation Profile:** Keeps Gen0 GC pressure minimal by avoiding box operations inside hot paths.\n\n### Watch out\n\nHeavy dynamic code generation and aggressive tier-up behaviors can temporarily increase your native memory footprint during startup before the runtime stabilizes its profile maps.\n\nHow do you profile and verify hot loop optimizations in your production .NET services?",
+  "track": "dotnet",
+  "day": 18,
+  "dynamic": false
+}
