@@ -5,7 +5,7 @@
 | Day | Topic | Article | Published |
 | :--- | :--- | :--- | :--- |
 | :--- | :--- | :--- | :--- |
-| Day 16 | Zero-Allocation Async Local Storage in .NET 11 | [Read on Dev.to](https://dev.to/maayurdahake/zero-allocation-async-local-storage-in-net-11-71e) | 2026-12-04 |
+| Day 17 | Memory<T> Unification with Native Hardware Vectors in .NET 11 | [Read on Dev.to](https://dev.to/maayurdahake/memory-unification-with-native-hardware-vectors-in-net-11-282c) | 2026-12-06 |
 
 ## Angular
 
