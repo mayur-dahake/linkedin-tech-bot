@@ -5,7 +5,7 @@
 | Day | Topic | Article | Published |
 | :--- | :--- | :--- | :--- |
 | :--- | :--- | :--- | :--- |
-| Day 17 | Memory<T> Unification with Native Hardware Vectors in .NET 11 | [Read on Dev.to](https://dev.to/maayurdahake/memory-unification-with-native-hardware-vectors-in-net-11-282c) | 2026-12-06 |
+| Day 18 | Native Dynamic PGO Tiering Optimization in .NET 10 | [Read on Dev.to](https://dev.to/maayurdahake/native-dynamic-pgo-tiering-optimization-in-net-10-4453) | 2026-12-08 |
 
 ## Angular
 
