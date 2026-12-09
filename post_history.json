@@ -15,5 +15,6 @@
   "Auto-Default Struct Constructors in C# 14 / .NET 10",
   "Zero-Allocation Async Local Storage in .NET 11",
   "Memory<T> Unification with Native Hardware Vectors in .NET 11",
-  "Native Dynamic PGO Tiering Optimization in .NET 10"
+  "Native Dynamic PGO Tiering Optimization in .NET 10",
+  "Span-Based Regex Code Generator in .NET 10/11"
 ]
