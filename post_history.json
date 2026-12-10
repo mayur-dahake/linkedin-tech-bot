@@ -16,5 +16,6 @@
   "Zero-Allocation Async Local Storage in .NET 11",
   "Memory<T> Unification with Native Hardware Vectors in .NET 11",
   "Native Dynamic PGO Tiering Optimization in .NET 10",
-  "Span-Based Regex Code Generator in .NET 10/11"
+  "Span-Based Regex Code Generator in .NET 10/11",
+  "First-Class Struct Tuple Conversions in C# 14 / .NET 10"
 ]
