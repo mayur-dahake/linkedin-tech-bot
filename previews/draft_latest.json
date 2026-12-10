@@ -1,31 +1,31 @@
 {
-  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 19",
-  "title": "Span-Based Regex Code Generator in .NET 10/11",
-  "headline_line1": "Parse Span Text Directly",
-  "headline_accent": "without string allocations in Regex.",
-  "subtitle": "Native source-generated regex running across raw char spans with zero GC overhead",
-  "pill_tag": "GeneratedRegex & Span",
-  "pill_badge": "NET 10+",
-  "code_filename": "OrderTokenParser.cs",
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 20",
+  "title": "First-Class Struct Tuple Conversions in C# 14 / .NET 10",
+  "headline_line1": "Stop boxing custom structs",
+  "headline_accent": "into temporary value tuples.",
+  "subtitle": "Direct structural deconstruction for custom value types without allocations.",
+  "pill_tag": "Struct Tuples",
+  "pill_badge": "NET 10",
+  "code_filename": "CoordinateMapping.cs",
   "card_highlights": [
     {
       "stat": "0 B",
-      "label": "Heap allocations per evaluation"
+      "label": "Heap allocations per cast"
     },
     {
-      "stat": "Gen 0",
-      "label": "Eliminates GC pressure entirely"
+      "stat": "Inline",
+      "label": "Direct JIT register mapping"
     },
     {
-      "stat": "AOT",
-      "label": "Full native AOT trim compatibility"
+      "stat": "0%",
+      "label": "Gen0 GC pressure overhead"
     }
   ],
-  "bad_code": "// Forces LOH/string allocs on every slice\nvar segment = rawBuffer.Slice(start, len).ToString();\nvar match = Regex.Match(segment, @\"^[A-Z]{3}-\\d{6}$\");\nif (match.Success) Process(match.Value);",
-  "good_code": "// Direct ReadOnlySpan<char> execution\nReadOnlySpan<char> span = rawBuffer.Slice(start, len);\nif (TokenRegex().IsMatch(span))\n    ProcessToken(span);\n[GeneratedRegex(@\"^[A-Z]{3}-\\d{6}$\")]\nprivate static partial Regex TokenRegex();",
-  "post_text": "Day 19/30 \u2014 Span-Based Regex (.NET & C#)\n\n.NET 10 extends the Regex source generator to execute directly over `ReadOnlySpan<char>` without intermediate string materialization.\n\n\u2022 **Zero Allocations:** Evaluates UTF-16 slices directly inside incoming request buffers without Gen0 churn.\n\n\u2022 **AOT Ready:** Emits direct C# scanning loops at compile time instead of dynamic IL emit.\n\n\u2022 **EnumerateMatches:** Traverses token bounds via ref structs with no heap-allocated Match objects.\n\nWatch out: Group captures on spans still require substring allocation if extracted via standard capture properties.\n\nHave you converted your ingress parsing loops to source-generated regex yet?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
-  "devto_markdown": "High-throughput tokenization pipelines often suffer from excessive Gen0 GC churn because `Regex.Match` historically required a fully realized `string` instance. In .NET 10 and 11, the source generator engine operates natively on `ReadOnlySpan<char>` via struct-based enumerators.\n\n### Before: Substring Materialization\n\n```csharp\n// Allocates an intermediate string just to satisfy Regex API\nstring segment = payloadBuffer.Slice(start, length).ToString();\nMatch match = Regex.Match(segment, @\"^[A-Z]{3}-\\d{6}$\");\n\nif (match.Success)\n{\n    ProcessToken(match.Value);\n}\n```\n\n### After: Source-Generated Span Evaluation\n\n```csharp\nReadOnlySpan<char> span = payloadBuffer.Slice(start, length);\n\n// Zero-allocation evaluation directly on the memory slice\nif (TokenRegex().IsMatch(span))\n{\n    ProcessToken(span);\n}\n\n[GeneratedRegex(@\"^[A-Z]{3}-\\d{6}$\")]\nprivate static partial Regex TokenRegex();\n```\n\n### Why it matters\n\n\u2022 **Zero Intermediate Allocations:** Avoids allocating temporary strings when slicing raw incoming HTTP or socket payload buffers.\n\u2022 **Eliminates Match Heap Footprint:** Using `EnumerateMatches(span)` returns a ref struct enumerator, bypassing Match object heap instantiations entirely.\n\u2022 **AOT-Friendly Engine:** Emits deterministic DFA/NFA inspection loops directly into your assembly, removing runtime JIT overhead.\n\nWatch out: If your downstream logic requires `Capture.Value`, you will still end up allocating a string. Use slice indices against the source span to preserve zero-alloc execution.\n\nAre you still converting spans to strings just to run validation regexes?",
+  "bad_code": "var t = (coord.X, coord.Y);\nPoint p = new(t.Item1, t.Item2);",
+  "good_code": "Point p = coord;\n(double x, double y) = coord;",
+  "post_text": "Day 20/30 \u2014 First-Class Struct Tuple Conversions (.NET & C#)\n\nC# 14 introduces direct structural tuple conversions for custom structs, eliminating redundant boxing and temporary allocations during deconstruction.\n\n\u2022 **Heap Memory:** Eliminates hidden tuple allocations in high-frequency hot paths.\n\u2022 **JIT Optimization:** Enables direct register passing without wrapping in ValueTuple.\n\u2022 **Garbage Collector:** Reduces Gen0 pressure during heavy coordinate or metric parsing.\n\nWatch out: Implicit custom conversions can break backward compatibility if struct field order changes.\n\nHow do you handle struct mapping in your hot paths?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "### Production Context\n\nDuring high-throughput telemetry ingestion, developers frequently map custom value types to tuples for algebraic processing or deconstruction. Historically, this triggered hidden value tuple allocations, adding unnecessary pressure to the Gen0 garbage collector.\n\n### The Old Approach\n\nPreviously, converting a custom struct to a tuple or extracting components required explicit intermediate tuples or manual property mapping:\n\n```csharp\nvar t = (coord.X, coord.Y);\nPoint p = new(t.Item1, t.Item2);\n```\n\n### The C# 14 / .NET 10 Approach\n\nC# 14 introduces first-class structural tuple conversions, allowing direct assignment and deconstruction between custom structs and compatible tuple shapes with zero heap overhead:\n\n```csharp\nPoint p = coord;\n(double x, double y) = coord;\n```\n\n### Why It Matters\n\n- **Zero Allocation:** Bypasses intermediate `ValueTuple` instantiation entirely.\n- **Register Efficiency:** JIT maps struct fields directly to CPU registers during assignment.\n- **Clean Syntax:** Simplifies mathematical and geometric domain models.\n\n### Watch Out\n\nImplicit struct tuple conversions rely heavily on field layout and positioning. Changing property order within the struct definition can silently break downstream tuple deconstruction bindings across assembly boundaries.\n\nWhat is your preferred pattern for zero-allocation struct mapping?",
   "track": "dotnet",
-  "day": 19,
+  "day": 20,
   "dynamic": false
 }
