@@ -1,0 +1,31 @@
+{
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 21",
+  "title": "Direct Function Pointers in Generic Constraints in C# 15 / .NET 11",
+  "headline_line1": "Stop wrapping native pointers",
+  "headline_accent": "in managed delegate objects.",
+  "subtitle": "Unmanaged function pointer constraints enable zero-overhead monomorphized interop dispatch.",
+  "pill_tag": "delegate* Constraints",
+  "pill_badge": "C# 15",
+  "code_filename": "NativeInvoker.cs",
+  "card_highlights": [
+    {
+      "stat": "0 B",
+      "label": "Heap delegate allocations eliminated"
+    },
+    {
+      "stat": "calli",
+      "label": "Direct JIT indirect call"
+    },
+    {
+      "stat": "Inline",
+      "label": "Enables aggressive JIT monomorphization"
+    }
+  ],
+  "bad_code": "// Legacy: IntPtr wrapper & delegate allocation\npublic void CallNative<T>(IntPtr ptr, T arg) {\n    var fn = Marshal\n      .GetDelegateForFunctionPointer<Action<T>>(ptr);\n    fn(arg); // Gen0 delegate allocation\n}",
+  "good_code": "// C# 15: Direct fnptr generic constraint\npublic void CallNative<TFn, T>(TFn fn, T arg)\n    where TFn : delegate* unmanaged<T, void>\n{\n    fn(arg); // Direct calli opcode, 0 allocations\n}",
+  "post_text": "Day 21/30 \u2014 Direct Function Pointers in Generic Constraints (.NET & C#)\n\nC# 15 allows unmanaged function pointers directly inside generic constraints, eliminating delegate allocation overhead in high-throughput interop.\n\n\u2022 **Zero Allocations:** Eliminates Gen0 delegate instances and dynamic marshalling stubs.\n\u2022 **Raw Calli Emission:** The JIT emits raw indirect call opcodes without indirection hops.\n\u2022 **AOT Monomorphization:** Generates specialized native call paths per unique signature.\n\nWatch out: Function pointers bypass managed exception frames, meaning unhandled native segfaults tear down the process immediately.\n\nAre you passing function pointers directly in your hot paths yet?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "High-throughput native interop often forces a bad compromise: allocate managed delegate objects to preserve clean generic abstractions, or pass raw `IntPtr` values and sacrifice compiler safety.\n\nHistorically, unmanaged function pointers (`delegate*<...>`) could not satisfy generic constraints. C# 15 resolves this by letting you constrain generic type parameters directly to unmanaged function pointer signatures.\n\n### Before: Delegate Allocation & Marshal Overhead\n\n```csharp\npublic class NativeDispatcher\n{\n    public void Dispatch<T>(IntPtr callbackPtr, T state)\n    {\n        var del = Marshal.GetDelegateForFunctionPointer<Action<T>>(callbackPtr);\n        del(state); // Allocates managed delegate on the heap\n    }\n}\n```\n\n### After: C# 15 Monomorphized Function Pointer Constraints\n\n```csharp\npublic class NativeDispatcher\n{\n    public void Dispatch<TFn, T>(TFn callback, T state)\n        where TFn : delegate* unmanaged<T, void>\n    {\n        callback(state); // Emits raw 'calli' opcode, zero allocation\n    }\n}\n```\n\n### Why It Matters\n\n\u2022 **Zero Heap Footprint:** Eliminates `Delegate` allocations and runtime thunk instantiation.\n\u2022 **Monomorphic JIT Inlining:** The JIT compiler emits direct `calli` instructions directly into the caller frame.\n\u2022 **Native AOT Compatible:** Avoids reflection-driven delegate construction at runtime.\n\nWatch out: Unmanaged function pointers do not carry execution context or managed exception handlers. An invalid pointer or foreign ABI fault will crash the process instantly.\n\nHow do you handle callback dispatch in your native libraries?",
+  "track": "dotnet",
+  "day": 21,
+  "dynamic": false
+}
