@@ -1,31 +1,31 @@
 {
-  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 21",
-  "title": "Direct Function Pointers in Generic Constraints in C# 15 / .NET 11",
-  "headline_line1": "Stop wrapping native pointers",
-  "headline_accent": "in managed delegate objects.",
-  "subtitle": "Unmanaged function pointer constraints enable zero-overhead monomorphized interop dispatch.",
-  "pill_tag": "delegate* Constraints",
-  "pill_badge": "C# 15",
-  "code_filename": "NativeInvoker.cs",
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 22",
+  "title": "Static Abstract Members in Struct Records in C# 14 / .NET 10",
+  "headline_line1": "Unify generic math",
+  "headline_accent": "across immutable struct records.",
+  "subtitle": "Achieve zero runtime virtual dispatch overhead with static interfaces.",
+  "pill_tag": "static abstract",
+  "pill_badge": "C# 14",
+  "code_filename": "MetricRecord.cs",
   "card_highlights": [
     {
       "stat": "0 B",
-      "label": "Heap delegate allocations eliminated"
+      "label": "Heap allocation overhead"
     },
     {
-      "stat": "calli",
-      "label": "Direct JIT indirect call"
+      "stat": "Inlined",
+      "label": "Zero virtual dispatch cost"
     },
     {
-      "stat": "Inline",
-      "label": "Enables aggressive JIT monomorphization"
+      "stat": "Struct",
+      "label": "Guaranteed stack memory"
     }
   ],
-  "bad_code": "// Legacy: IntPtr wrapper & delegate allocation\npublic void CallNative<T>(IntPtr ptr, T arg) {\n    var fn = Marshal\n      .GetDelegateForFunctionPointer<Action<T>>(ptr);\n    fn(arg); // Gen0 delegate allocation\n}",
-  "good_code": "// C# 15: Direct fnptr generic constraint\npublic void CallNative<TFn, T>(TFn fn, T arg)\n    where TFn : delegate* unmanaged<T, void>\n{\n    fn(arg); // Direct calli opcode, 0 allocations\n}",
-  "post_text": "Day 21/30 \u2014 Direct Function Pointers in Generic Constraints (.NET & C#)\n\nC# 15 allows unmanaged function pointers directly inside generic constraints, eliminating delegate allocation overhead in high-throughput interop.\n\n\u2022 **Zero Allocations:** Eliminates Gen0 delegate instances and dynamic marshalling stubs.\n\u2022 **Raw Calli Emission:** The JIT emits raw indirect call opcodes without indirection hops.\n\u2022 **AOT Monomorphization:** Generates specialized native call paths per unique signature.\n\nWatch out: Function pointers bypass managed exception frames, meaning unhandled native segfaults tear down the process immediately.\n\nAre you passing function pointers directly in your hot paths yet?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
-  "devto_markdown": "High-throughput native interop often forces a bad compromise: allocate managed delegate objects to preserve clean generic abstractions, or pass raw `IntPtr` values and sacrifice compiler safety.\n\nHistorically, unmanaged function pointers (`delegate*<...>`) could not satisfy generic constraints. C# 15 resolves this by letting you constrain generic type parameters directly to unmanaged function pointer signatures.\n\n### Before: Delegate Allocation & Marshal Overhead\n\n```csharp\npublic class NativeDispatcher\n{\n    public void Dispatch<T>(IntPtr callbackPtr, T state)\n    {\n        var del = Marshal.GetDelegateForFunctionPointer<Action<T>>(callbackPtr);\n        del(state); // Allocates managed delegate on the heap\n    }\n}\n```\n\n### After: C# 15 Monomorphized Function Pointer Constraints\n\n```csharp\npublic class NativeDispatcher\n{\n    public void Dispatch<TFn, T>(TFn callback, T state)\n        where TFn : delegate* unmanaged<T, void>\n    {\n        callback(state); // Emits raw 'calli' opcode, zero allocation\n    }\n}\n```\n\n### Why It Matters\n\n\u2022 **Zero Heap Footprint:** Eliminates `Delegate` allocations and runtime thunk instantiation.\n\u2022 **Monomorphic JIT Inlining:** The JIT compiler emits direct `calli` instructions directly into the caller frame.\n\u2022 **Native AOT Compatible:** Avoids reflection-driven delegate construction at runtime.\n\nWatch out: Unmanaged function pointers do not carry execution context or managed exception handlers. An invalid pointer or foreign ABI fault will crash the process instantly.\n\nHow do you handle callback dispatch in your native libraries?",
+  "bad_code": "public interface IMeasure<T> {\n    T Add(T other);\n}\npublic record struct Point(int X) \n    : IMeasure<Point> {\n    public Point Add(Point o) \n        => new(X + o.X);\n}",
+  "good_code": "public interface IAddable<T> \n    where T : IAddable<T> {\n    static abstract T Add(\n        T left, T right);\n}\npublic readonly record struct \n    Vector(int Value) : IAddable<Vector> {\n    public static Vector Add(\n        Vector l, Vector r) \n        => new(l.Value + r.Value);\n}",
+  "post_text": "Day 22/30 \u2014 Static Abstract Members in Struct Records (.NET 10)\n\nC# 14 unlocks generic math on immutable value types without interface boxing.\n\n\u2022 **Zero Dispatch:** JIT fully resolves static abstract calls at compile time.\n\u2022 **Stack Bound:** Struct records stay off the Gen0 heap entirely.\n\u2022 **Generic Math:** Write domain algorithms operating directly on value constraints.\n\nWatch out: Heavy struct copying can hurt performance if records exceed 32 bytes.\n\nWhere would you apply this pattern in your domain layer?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "### Day 22: Static Abstract Members in Struct Records in C# 14 / .NET 10\n\nWhen writing high-throughput financial or telemetry pipelines, object allocation is the enemy. While C# introduced static abstract interface members earlier, combining them with immutable `readonly record struct` definitions in C# 14 provides a powerful mechanism for zero-allocation generic math.\n\n### Before\n```csharp\npublic interface IMeasure<T> {\n    T Add(T other);\n}\npublic record struct Point(int X) \n    : IMeasure<Point> {\n    public Point Add(Point o) \n        => new(X + o.X);\n}\n```\n\n### After\n```csharp\npublic interface IAddable<T> \n    where T : IAddable<T> {\n    static abstract T Add(\n        T left, T right);\n}\npublic readonly record struct \n    Vector(int Value) : IAddable<Vector> {\n    public static Vector Add(\n        Vector l, Vector r) \n        => new(l.Value + r.Value);\n}\n```\n\n### Why it matters\n\u2022 **Direct JIT Resolution:** Static interface methods avoid virtual method table lookups, allowing the JIT compiler to inline math operations completely.\n\u2022 **Zero Heap Allocations:** Utilizing readonly record structs guarantees stack allocation or register passing, keeping pressure off the Gen0 garbage collector.\n\u2022 **Reusable Generic Math:** Algorithms can constrain generic parameters to types implementing static operations without suffering runtime boxing overhead.\n\n### Watch out\nWatch out for large struct sizes. If your record struct grows beyond 32 bytes, pass-by-value semantics can cause excessive CPU register shuffling, negating allocation gains.\n\nWhat is your go-to strategy for high-performance domain calculations?",
   "track": "dotnet",
-  "day": 21,
+  "day": 22,
   "dynamic": false
 }
