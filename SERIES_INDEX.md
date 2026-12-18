@@ -5,7 +5,7 @@
 | Day | Topic | Article | Published |
 | :--- | :--- | :--- | :--- |
 | :--- | :--- | :--- | :--- |
-| Day 20 | First-Class Struct Tuple Conversions in C# 14 / .NET 10 | [Read on Dev.to](https://dev.to/maayurdahake/first-class-struct-tuple-conversions-in-c-14-net-10-12pm) | 2026-12-10 |
+| Day 21 | Direct Function Pointers in Generic Constraints in C# 15 / .NET 11 | [Read on Dev.to](https://dev.to/maayurdahake/direct-function-pointers-in-generic-constraints-in-c-15-net-11-ga6) | 2026-12-18 |
 
 ## Angular
 
