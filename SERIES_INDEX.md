@@ -5,7 +5,7 @@
 | Day | Topic | Article | Published |
 | :--- | :--- | :--- | :--- |
 | :--- | :--- | :--- | :--- |
-| Day 21 | Direct Function Pointers in Generic Constraints in C# 15 / .NET 11 | [Read on Dev.to](https://dev.to/maayurdahake/direct-function-pointers-in-generic-constraints-in-c-15-net-11-ga6) | 2026-12-18 |
+| Day 22 | Static Abstract Members in Struct Records in C# 14 / .NET 10 | [Read on Dev.to](https://dev.to/maayurdahake/static-abstract-members-in-struct-records-in-c-14-net-10-2l50) | 2026-12-23 |
 
 ## Angular
 
