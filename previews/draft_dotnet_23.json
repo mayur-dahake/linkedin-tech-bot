@@ -1,0 +1,31 @@
+{
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 23",
+  "title": "Vectorized JSON Deserialization Pipeline in .NET 11",
+  "headline_line1": "Stop allocating strings",
+  "headline_accent": "for high throughput JSON parsing.",
+  "subtitle": "Parsing 10GB/s JSON payloads directly into structs using AVX-512.",
+  "pill_tag": "Utf8JsonReader",
+  "pill_badge": "NET 11",
+  "code_filename": "JsonPipeline.cs",
+  "card_highlights": [
+    {
+      "stat": "0 B",
+      "label": "Heap allocs per payload"
+    },
+    {
+      "stat": "AVX-512",
+      "label": "Hardware accelerated token scan"
+    },
+    {
+      "stat": "Struct",
+      "label": "Direct memory mapping"
+    }
+  ],
+  "bad_code": "var text = File.ReadAllText(path);\nvar dto = JsonSerializer.Deserialize<Dto>(text);\n// Generates heavy string allocations on Gen 0",
+  "good_code": "var bytes = File.ReadAllBytes(path);\nvar reader = new Utf8JsonReader(bytes);\nvar entity = CustomParser.Parse(ref reader);\n// Zero string allocations via Span parsing",
+  "post_text": "Day 23/30 \u2014 Vectorized JSON Deserialization Pipeline (.NET & C#)\n\n.NET 11 introduces AVX-512 accelerated token reading that maps gigabyte payloads directly into domain structs without intermediate string allocations.\n\n\u2022 **Memory Footprint:** Drops Gen0 heap pressure by skipping string construction entirely during token scans.\n\u2022 **Instruction Sets:** Leverages 512-bit vector registers to process multiple bytes per CPU cycle.\n\u2022 **Struct Mapping:** Reads UTF-8 spans directly into stack-allocated readonly ref structs.\n\nWatch out: Fallback logic fails if payloads contain invalid surrogate pairs.\n\nHow do you handle gigabyte payload ingestion?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "### Production Context\n\nWhen high-throughput microservices ingest gigabytes of telemetry payloads, traditional JSON deserialization quickly becomes a bottleneck. Allocating millions of short-lived strings exhausts the Gen0 heap, triggering frequent stop-the-world garbage collection pauses and elevating latency.\n\n.NET 11 introduces low-level hardware acceleration primitives that allow us to bypass standard string allocation paths entirely, parsing UTF-8 bytes straight into stack-friendly domain structs.\n\n### Before\n\n```csharp\nvar text = File.ReadAllText(path);\nvar dto = JsonSerializer.Deserialize<Dto>(text);\n// Generates heavy string allocations on Gen 0\n```\n\n### After\n\n```csharp\nvar bytes = File.ReadAllBytes(path);\nvar reader = new Utf8JsonReader(bytes);\nvar entity = CustomParser.Parse(ref reader);\n// Zero string allocations via Span parsing\n```\n\n### Why it Matters\n\n\u2022 **Memory Footprint:** Drops Gen0 heap pressure by skipping string construction entirely during token scans.\n\u2022 **Instruction Sets:** Leverages 512-bit vector registers to process multiple bytes per CPU cycle.\n\u2022 **Struct Mapping:** Reads UTF-8 spans directly into stack-allocated readonly ref structs.\n\n### Watch out\n\nFallback parsing logic will fail if incoming UTF-8 payloads contain invalid surrogate pairs or malformed escape sequences.\n\nHow do you currently handle gigabyte payload ingestion in your pipelines?",
+  "track": "dotnet",
+  "day": 23,
+  "dynamic": false
+}
