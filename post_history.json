@@ -19,5 +19,6 @@
   "Span-Based Regex Code Generator in .NET 10/11",
   "First-Class Struct Tuple Conversions in C# 14 / .NET 10",
   "Direct Function Pointers in Generic Constraints in C# 15 / .NET 11",
-  "Static Abstract Members in Struct Records in C# 14 / .NET 10"
+  "Static Abstract Members in Struct Records in C# 14 / .NET 10",
+  "Vectorized JSON Deserialization Pipeline in .NET 11"
 ]

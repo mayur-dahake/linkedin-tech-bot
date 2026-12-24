@@ -5,7 +5,7 @@
 | Day | Topic | Article | Published |
 | :--- | :--- | :--- | :--- |
 | :--- | :--- | :--- | :--- |
-| Day 22 | Static Abstract Members in Struct Records in C# 14 / .NET 10 | [Read on Dev.to](https://dev.to/maayurdahake/static-abstract-members-in-struct-records-in-c-14-net-10-2l50) | 2026-12-23 |
+| Day 23 | Vectorized JSON Deserialization Pipeline in .NET 11 | [Read on Dev.to](https://dev.to/maayurdahake/vectorized-json-deserialization-pipeline-in-net-11-i9o) | 2026-12-24 |
 
 ## Angular
 
