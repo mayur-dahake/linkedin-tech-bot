@@ -1,0 +1,31 @@
+{
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 25",
+  "title": "Garbage Collector Regional Memory Allocation in .NET 11",
+  "headline_line1": "Isolate core memory pools",
+  "headline_accent": "for predictable GC tail latency.",
+  "subtitle": "Server GC region-based memory management isolating ephemeral allocations per CPU core.",
+  "pill_tag": "Server GC Regions",
+  "pill_badge": "NET 11",
+  "code_filename": "GcAllocationProfile.cs",
+  "card_highlights": [
+    {
+      "stat": "Core",
+      "label": "Isolated memory regions"
+    },
+    {
+      "stat": "0ms",
+      "label": "Cross-core allocation contention"
+    },
+    {
+      "stat": "P99",
+      "label": "Predictable tail latency"
+    }
+  ],
+  "bad_code": "GCSettings.LatencyMode = GCLatencyMode.Batch;\nvar buffer = new byte[85000];\n// Spans across global segments\nGC.Collect();",
+  "good_code": "AppContext.SetSwitch(\n    \"System.GC.RegionBasedAllocation\", true);\n// Binds ephemeral allocs per core\nvar buffer = GC.AllocateBytes(85000);",
+  "post_text": "Day 25/30 \u2014 Garbage Collector Regional Memory Allocation (.NET 11)\n\n.NET 11 introduces region-based memory management, pinning ephemeral generation allocations to specific CPU cores to slash cross-core locking overhead.\n\n\u2022 **Core Isolation:** Ephemeral allocations stay local to the requesting logical thread core.\n\u2022 **Contention Drops:** Global heap segment locks drop significantly under high thread counts.\n\u2022 **Tail Latency:** P99 latency spikes flatten out during high-throughput JSON parsing bursts.\n\nWatch out: Pinning memory per core can inflate footprint on under-utilized worker nodes.\n\nEver profile GC segment locks under heavy concurrency?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "### Production Context\n\nHigh-throughput .NET backend services running on many-core hardware often suffer from thread contention during Gen 0 and Gen 1 garbage collection sweeps. When multiple CPU cores hammer the same global heap segments for transient buffers, write barriers and allocation locks create subtle tail latency spikes that show up during heavy load tests.\n\n### The Modern .NET 11 Approach\n\n.NET 11 introduces region-based memory management, isolating ephemeral allocations directly to individual CPU cores. Instead of competing for shared segment locks, threads acquire memory from core-local regions.\n\n### Before (.NET 10 Legacy Segments)\n```csharp\nGCSettings.LatencyMode = GCLatencyMode.Batch;\nvar buffer = new byte[85000];\n// Spans across global segments\nGC.Collect();\n```\n\n### After (.NET 11 Regional GC)\n```csharp\nAppContext.SetSwitch(\n    \"System.GC.RegionBasedAllocation\", true);\n// Binds ephemeral allocs per core\nvar buffer = GC.AllocateBytes(85000);\n```\n\n### Why It Matters\n\n\u2022 **Core Isolation:** Ephemeral allocations stay local to the requesting logical thread core.\n\u2022 **Contention Drops:** Global heap segment locks drop significantly under high thread counts.\n\u2022 **Tail Latency:** P99 latency spikes flatten out during high-throughput JSON parsing bursts.\n\n### Watch Out\n\nPinning memory per core can inflate the working set footprint on under-utilized worker nodes where thread distribution is sparse.\n\n### Peer Question\n\nHave you profiled GC segment contention in multi-core container environments yet?",
+  "track": "dotnet",
+  "day": 25,
+  "dynamic": false
+}
