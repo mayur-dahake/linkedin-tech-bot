@@ -5,7 +5,7 @@
 | Day | Topic | Article | Published |
 | :--- | :--- | :--- | :--- |
 | :--- | :--- | :--- | :--- |
-| Day 23 | Vectorized JSON Deserialization Pipeline in .NET 11 | [Read on Dev.to](https://dev.to/maayurdahake/vectorized-json-deserialization-pipeline-in-net-11-i9o) | 2026-12-24 |
+| Day 24 | Null-Forgiving Pattern Matching Diagnostics in C# 14 / .NET 10 | [Read on Dev.to](https://dev.to/maayurdahake/null-forgiving-pattern-matching-diagnostics-in-c-14-net-10-375f) | 2026-12-25 |
 
 ## Angular
 
