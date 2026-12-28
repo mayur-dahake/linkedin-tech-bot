@@ -5,7 +5,7 @@
 | Day | Topic | Article | Published |
 | :--- | :--- | :--- | :--- |
 | :--- | :--- | :--- | :--- |
-| Day 25 | Garbage Collector Regional Memory Allocation in .NET 11 | [Read on Dev.to](https://dev.to/maayurdahake/garbage-collector-regional-memory-allocation-in-net-11-165e) | 2026-12-27 |
+| Day 26 | Expression-Bodied Local Functions with Spans in C# 14 / .NET 10 | [Read on Dev.to](https://dev.to/maayurdahake/expression-bodied-local-functions-with-spans-in-c-14-net-10-1159) | 2026-12-28 |
 
 ## Angular
 
