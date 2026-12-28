@@ -1,31 +1,31 @@
 {
-  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 26",
-  "title": "Expression-Bodied Local Functions with Spans in C# 14 / .NET 10",
-  "headline_line1": "Stop allocating ref structs",
-  "headline_accent": "in local helper methods.",
-  "subtitle": "Safe ref struct capture via expression-bodied local functions in C# 14",
-  "pill_tag": "Expression-Bodied Spans",
-  "pill_badge": "NET 10",
-  "code_filename": "SpanHelper.cs",
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 27",
+  "title": "Hardware Intrinsics for Post-Quantum Cryptography in .NET 11",
+  "headline_line1": "Hardware Intrinsics for",
+  "headline_accent": "Post-Quantum Cryptography",
+  "subtitle": "Native AVX-512 NTT acceleration for ML-KEM and ML-DSA.",
+  "pill_tag": "MLKem768 / AVX-512",
+  "pill_badge": "NET 11",
+  "code_filename": "QuantumCrypto.cs",
   "card_highlights": [
     {
       "stat": "0 B",
-      "label": "Heap allocation overhead"
+      "label": "Heap allocation with Span"
     },
     {
-      "stat": "Ref",
-      "label": "Safe safety context rules"
+      "stat": "AVX-512",
+      "label": "Hardware NTT vectorization"
     },
     {
-      "stat": "Inlined",
-      "label": "JIT optimizer friendly structure"
+      "stat": "FIPS 203",
+      "label": "Native ML-KEM standard"
     }
   ],
-  "bad_code": "Span<char> span = input.AsSpan();\nbool isValid(char c) => span.Contains(c);\nif (isValid(target)) Process();",
-  "good_code": "bool IsValid(char c) => span.Contains(c);\nif (IsValid(target)) Process();\n// C# 14/NET 10 expression safety",
-  "post_text": "Day 26/30 \u2014 Expression-Bodied Local Functions with Spans (.NET & C#)\n\nC# 14 introduces safer escape analysis rules for expression-bodied local functions capturing ref structs.\n\n\u2022 **Escape Analysis:** Compiler tracks ref safety bounds accurately across nested expression boundaries.\n\u2022 **Gen0 GC:** Eliminates delegate allocations previously forced by closure captures over spans.\n\u2022 **JIT Optimization:** Preserves direct stack layout without hidden heap indirection penalties.\n\nWatch out: Mutating captured spans inside multi-statement bodies still breaks safety rules.\n\nAre you using expression-bodied helpers yet?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
-  "devto_markdown": "### Production Context\n\nWhen writing high-performance parsers or string manipulation routines in .NET, avoiding heap allocations is paramount. Developers frequently lean on `Span<T>` and `ReadOnlySpan<T>` to slice buffers on the stack. However, isolating parsing logic into clean local helper methods historically triggered frustrating compiler errors regarding `ref struct` scope and escape analysis violations.\n\n### Before\n\n```csharp\nSpan<char> buffer = GetBuffer();\n// Compiler error: Cannot use a ref struct inside a lambda or closure\nFunc<char, bool> match = c => buffer.Contains(c);\n```\n\n### After\n\n```csharp\nSpan<char> buffer = GetBuffer();\nbool IsMatch(char c) => buffer.Contains(c);\nif (IsMatch(';')) { Process(buffer); }\n```\n\n### Why it matters\n\nC# 14 and .NET 10 refine escape analysis around expression-bodied local functions. By keeping the helper restricted to a single expression body, the C# compiler verifies that the stack-allocated `Span<T>` never outlives its legal scope or escapes to the heap via a hidden delegate instance.\n\n### Watch out\n\nThis relaxation applies strictly to expression-bodied local functions (`=>`). Upgrading your helper to a multi-statement block body requires explicit `ref` parameters or falls back to older scoping restrictions.\n\nHow does your team structure low-allocation parsing utilities?",
+  "bad_code": "// Third-party port with heap allocations\nvar kem = new BouncyCastleMlKem();\nbyte[] secret = kem.Decapsulate(\n    cipherText, privateKey);",
+  "good_code": "// .NET 11 vectorized native decapsulation\nSpan<byte> secret = stackalloc byte[32];\nusing var kem = MLKem768.ImportKey(key);\nkem.Decapsulate(cipherText, secret);",
+  "post_text": "Day 27/30 \u2014 Post-Quantum Hardware Intrinsics (.NET & C#)\n\n.NET 11 brings post-quantum crypto to System.Security.Cryptography, replacing managed ports with vectorized lattice primitives.\n\n\u2022 **AVX-512 NTT:** Runs polynomial math in CPU registers, bypassing L1 cache thrashing.\n\n\u2022 **Zero Allocations:** Operates entirely over stack-allocated Span buffers, eliminating Gen0 churn.\n\n\u2022 **Native Engine:** Ships NIST FIPS 203 ML-KEM without unmanaged P/Invoke layers.\n\nWatch out: PQC payloads are vastly larger than ECC, risking TCP packet fragmentation.\n\nTesting PQC payload sizes yet?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "Preparing distributed infrastructure for post-quantum key exchange often means adopting NIST standards like ML-KEM (Kyber) and ML-DSA (Dilithium). Early implementations relied on managed C# ports or external C libraries, which incurred heavy GC pressure during high-throughput TLS handshakes and lacked CPU-specific polynomial vectorization.\n\n.NET 11 integrates post-quantum cryptography directly into `System.Security.Cryptography`, binding hardware intrinsics directly to Number Theoretic Transforms (NTT).\n\n### Before: Managed Library Allocations\n\n```csharp\n// Third-party port with heap allocations\nvar kem = new BouncyCastleMlKem();\nbyte[] secret = kem.Decapsulate(\n    cipherText, privateKey);\n```\n\n### After: .NET 11 Native ML-KEM\n\n```csharp\n// .NET 11 vectorized native decapsulation\nSpan<byte> secret = stackalloc byte[32];\nusing var kem = MLKem768.ImportKey(key);\nkem.Decapsulate(cipherText, secret);\n```\n\n### Why it matters\n\n- **Vectorized NTT Math:** The runtime executes lattice matrix multiplication via AVX-512 and ARM NEON intrinsics rather than sequential loops.\n- **Zero-Allocation APIs:** Accepts `ReadOnlySpan<byte>` and writes into caller-provided `Span<byte>`, preventing short-lived Gen0 objects on every handshake.\n- **First-Class Platform Support:** Eliminates brittle unmanaged P/Invoke boundaries and custom native library distribution across Linux containers.\n\n### Watch out\n\nML-KEM ciphertexts (around 1,088 bytes) and public keys (1,184 bytes) dwarf traditional Curve25519 keys (32 bytes). Inspect network buffers to avoid unexpected TCP segmentation or MTU packet drops during handshakes.\n\nAre you testing post-quantum payload sizes in your staging networks yet?",
   "track": "dotnet",
-  "day": 26,
+  "day": 27,
   "dynamic": false
 }
