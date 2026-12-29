@@ -5,7 +5,7 @@
 | Day | Topic | Article | Published |
 | :--- | :--- | :--- | :--- |
 | :--- | :--- | :--- | :--- |
-| Day 26 | Expression-Bodied Local Functions with Spans in C# 14 / .NET 10 | [Read on Dev.to](https://dev.to/maayurdahake/expression-bodied-local-functions-with-spans-in-c-14-net-10-1159) | 2026-12-28 |
+| Day 27 | Hardware Intrinsics for Post-Quantum Cryptography in .NET 11 | [Read on Dev.to](https://dev.to/maayurdahake/hardware-intrinsics-for-post-quantum-cryptography-in-net-11-2h03) | 2026-12-29 |
 
 ## Angular
 

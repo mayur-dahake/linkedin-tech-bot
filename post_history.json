@@ -23,5 +23,6 @@
   "Vectorized JSON Deserialization Pipeline in .NET 11",
   "Null-Forgiving Pattern Matching Diagnostics in C# 14 / .NET 10",
   "Garbage Collector Regional Memory Allocation in .NET 11",
-  "Expression-Bodied Local Functions with Spans in C# 14 / .NET 10"
+  "Expression-Bodied Local Functions with Spans in C# 14 / .NET 10",
+  "Hardware Intrinsics for Post-Quantum Cryptography in .NET 11"
 ]
