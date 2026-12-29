@@ -1,0 +1,31 @@
+{
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 28",
+  "title": "Zero-Copy HTTP/3 Framing Pipelines in .NET 10/11",
+  "headline_line1": "Bypass managed memory copies",
+  "headline_accent": "in HTTP/3 QUIC framing pipelines.",
+  "subtitle": "Achieving zero-alloc multiplexing with pooled transport memory buffers.",
+  "pill_tag": "Http3Multiplexing",
+  "pill_badge": "NET 11",
+  "code_filename": "QuicPipelineHandler.cs",
+  "card_highlights": [
+    {
+      "stat": "0 KB",
+      "label": "Heap allocations on framing read"
+    },
+    {
+      "stat": "IOpt",
+      "label": "Direct memory pool rent/return"
+    },
+    {
+      "stat": "QUIC",
+      "label": "Native stream frame alignment"
+    }
+  ],
+  "bad_code": "byte[] buffer = new byte[8192];\nint read = await stream.ReadAsync(buffer);\nprocessFrame(buffer, read);",
+  "good_code": "using ReadOnlySequence<byte> seq = \n    await stream.ReadAtLeastAsync(8192);\nforeach (var segment in seq)\n    processFrameSlice(segment.Span);",
+  "post_text": "Day 28/30 \u2014 Zero-Copy HTTP/3 Framing Pipelines (.NET & C#)\n\n.NET 11 introduces advanced QUIC primitives that eliminate intermediate stream allocations during heavy HTTP/3 multiplexing.\n\n\u2022 **Memory Pools:** Avoids Gen0 GC pressure by reading directly from pooled byte blocks.\n\u2022 **Sequence Slices:** Processes ReadOnlySequence segments without slicing array copies.\n\u2022 **Thread Context:** Retains native frame alignment across asynchronous boundaries.\n\nWatch out: Pinning or holding sequence segments too long will fragment the underlying ArrayPool.\n\nHow do you profile network allocations?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "### Production Context\n\nHigh-throughput networking in .NET 11 requires avoiding managed heap allocations during packet framing. Traditional `Stream.ReadAsync` signatures allocate intermediate byte arrays, causing unnecessary pressure on Gen0 garbage collection during high-load scenarios.\n\n### Before\n\n```csharp\nbyte[] buffer = new byte[8192];\nint read = await stream.ReadAsync(buffer);\nprocessFrame(buffer, read);\n```\n\n### After\n\n```csharp\nusing ReadOnlySequence<byte> seq = \n    await stream.ReadAtLeastAsync(8192);\nforeach (var segment in seq)\n    processFrameSlice(segment.Span);\n```\n\n### Why it matters\n\nBy leveraging `ReadOnlySequence<byte>` and memory pooling directly over QUIC transport layers, HTTP/3 pipelines process framing data directly from native memory pointers. This bypasses copy overhead and maintains steady throughput under heavy concurrent loads.\n\n### Watch out\n\nHolding onto sequence segments or buffers across asynchronous yields can exhaust the underlying memory pool and cause blocking allocations.\n\nWhat networking bottlenecks have you hit recently?",
+  "track": "dotnet",
+  "day": 28,
+  "dynamic": false
+}

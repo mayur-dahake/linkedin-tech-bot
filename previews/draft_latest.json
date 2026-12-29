@@ -1,31 +1,31 @@
 {
-  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 27",
-  "title": "Hardware Intrinsics for Post-Quantum Cryptography in .NET 11",
-  "headline_line1": "Hardware Intrinsics for",
-  "headline_accent": "Post-Quantum Cryptography",
-  "subtitle": "Native AVX-512 NTT acceleration for ML-KEM and ML-DSA.",
-  "pill_tag": "MLKem768 / AVX-512",
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 28",
+  "title": "Zero-Copy HTTP/3 Framing Pipelines in .NET 10/11",
+  "headline_line1": "Bypass managed memory copies",
+  "headline_accent": "in HTTP/3 QUIC framing pipelines.",
+  "subtitle": "Achieving zero-alloc multiplexing with pooled transport memory buffers.",
+  "pill_tag": "Http3Multiplexing",
   "pill_badge": "NET 11",
-  "code_filename": "QuantumCrypto.cs",
+  "code_filename": "QuicPipelineHandler.cs",
   "card_highlights": [
     {
-      "stat": "0 B",
-      "label": "Heap allocation with Span"
+      "stat": "0 KB",
+      "label": "Heap allocations on framing read"
     },
     {
-      "stat": "AVX-512",
-      "label": "Hardware NTT vectorization"
+      "stat": "IOpt",
+      "label": "Direct memory pool rent/return"
     },
     {
-      "stat": "FIPS 203",
-      "label": "Native ML-KEM standard"
+      "stat": "QUIC",
+      "label": "Native stream frame alignment"
     }
   ],
-  "bad_code": "// Third-party port with heap allocations\nvar kem = new BouncyCastleMlKem();\nbyte[] secret = kem.Decapsulate(\n    cipherText, privateKey);",
-  "good_code": "// .NET 11 vectorized native decapsulation\nSpan<byte> secret = stackalloc byte[32];\nusing var kem = MLKem768.ImportKey(key);\nkem.Decapsulate(cipherText, secret);",
-  "post_text": "Day 27/30 \u2014 Post-Quantum Hardware Intrinsics (.NET & C#)\n\n.NET 11 brings post-quantum crypto to System.Security.Cryptography, replacing managed ports with vectorized lattice primitives.\n\n\u2022 **AVX-512 NTT:** Runs polynomial math in CPU registers, bypassing L1 cache thrashing.\n\n\u2022 **Zero Allocations:** Operates entirely over stack-allocated Span buffers, eliminating Gen0 churn.\n\n\u2022 **Native Engine:** Ships NIST FIPS 203 ML-KEM without unmanaged P/Invoke layers.\n\nWatch out: PQC payloads are vastly larger than ECC, risking TCP packet fragmentation.\n\nTesting PQC payload sizes yet?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
-  "devto_markdown": "Preparing distributed infrastructure for post-quantum key exchange often means adopting NIST standards like ML-KEM (Kyber) and ML-DSA (Dilithium). Early implementations relied on managed C# ports or external C libraries, which incurred heavy GC pressure during high-throughput TLS handshakes and lacked CPU-specific polynomial vectorization.\n\n.NET 11 integrates post-quantum cryptography directly into `System.Security.Cryptography`, binding hardware intrinsics directly to Number Theoretic Transforms (NTT).\n\n### Before: Managed Library Allocations\n\n```csharp\n// Third-party port with heap allocations\nvar kem = new BouncyCastleMlKem();\nbyte[] secret = kem.Decapsulate(\n    cipherText, privateKey);\n```\n\n### After: .NET 11 Native ML-KEM\n\n```csharp\n// .NET 11 vectorized native decapsulation\nSpan<byte> secret = stackalloc byte[32];\nusing var kem = MLKem768.ImportKey(key);\nkem.Decapsulate(cipherText, secret);\n```\n\n### Why it matters\n\n- **Vectorized NTT Math:** The runtime executes lattice matrix multiplication via AVX-512 and ARM NEON intrinsics rather than sequential loops.\n- **Zero-Allocation APIs:** Accepts `ReadOnlySpan<byte>` and writes into caller-provided `Span<byte>`, preventing short-lived Gen0 objects on every handshake.\n- **First-Class Platform Support:** Eliminates brittle unmanaged P/Invoke boundaries and custom native library distribution across Linux containers.\n\n### Watch out\n\nML-KEM ciphertexts (around 1,088 bytes) and public keys (1,184 bytes) dwarf traditional Curve25519 keys (32 bytes). Inspect network buffers to avoid unexpected TCP segmentation or MTU packet drops during handshakes.\n\nAre you testing post-quantum payload sizes in your staging networks yet?",
+  "bad_code": "byte[] buffer = new byte[8192];\nint read = await stream.ReadAsync(buffer);\nprocessFrame(buffer, read);",
+  "good_code": "using ReadOnlySequence<byte> seq = \n    await stream.ReadAtLeastAsync(8192);\nforeach (var segment in seq)\n    processFrameSlice(segment.Span);",
+  "post_text": "Day 28/30 \u2014 Zero-Copy HTTP/3 Framing Pipelines (.NET & C#)\n\n.NET 11 introduces advanced QUIC primitives that eliminate intermediate stream allocations during heavy HTTP/3 multiplexing.\n\n\u2022 **Memory Pools:** Avoids Gen0 GC pressure by reading directly from pooled byte blocks.\n\u2022 **Sequence Slices:** Processes ReadOnlySequence segments without slicing array copies.\n\u2022 **Thread Context:** Retains native frame alignment across asynchronous boundaries.\n\nWatch out: Pinning or holding sequence segments too long will fragment the underlying ArrayPool.\n\nHow do you profile network allocations?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "### Production Context\n\nHigh-throughput networking in .NET 11 requires avoiding managed heap allocations during packet framing. Traditional `Stream.ReadAsync` signatures allocate intermediate byte arrays, causing unnecessary pressure on Gen0 garbage collection during high-load scenarios.\n\n### Before\n\n```csharp\nbyte[] buffer = new byte[8192];\nint read = await stream.ReadAsync(buffer);\nprocessFrame(buffer, read);\n```\n\n### After\n\n```csharp\nusing ReadOnlySequence<byte> seq = \n    await stream.ReadAtLeastAsync(8192);\nforeach (var segment in seq)\n    processFrameSlice(segment.Span);\n```\n\n### Why it matters\n\nBy leveraging `ReadOnlySequence<byte>` and memory pooling directly over QUIC transport layers, HTTP/3 pipelines process framing data directly from native memory pointers. This bypasses copy overhead and maintains steady throughput under heavy concurrent loads.\n\n### Watch out\n\nHolding onto sequence segments or buffers across asynchronous yields can exhaust the underlying memory pool and cause blocking allocations.\n\nWhat networking bottlenecks have you hit recently?",
   "track": "dotnet",
-  "day": 27,
+  "day": 28,
   "dynamic": false
 }
