@@ -1,0 +1,31 @@
+{
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 29",
+  "title": "Source-Generated Dependency Injection Container in .NET 10",
+  "headline_line1": "Eliminate runtime reflection overhead",
+  "headline_accent": "with compile time service resolution.",
+  "subtitle": "Achieve zero reflection, zero runtime emit, and instant cold starts.",
+  "pill_tag": "SourceGen DI",
+  "pill_badge": "NET 10",
+  "code_filename": "Program.cs",
+  "card_highlights": [
+    {
+      "stat": "0",
+      "label": "Runtime reflection overhead"
+    },
+    {
+      "stat": "0 KB",
+      "label": "Dynamic IL emission memory"
+    },
+    {
+      "stat": "Instant",
+      "label": "Cold start container bootstrap"
+    }
+  ],
+  "bad_code": "var provider = services\n    .AddTransient<IOrder, Order>()\n    .BuildServiceProvider();\nvar svc = provider.GetRequiredService<IOrder>();",
+  "good_code": "[ServiceCollection]\npublic partial class AppServices\n{\n    public partial IOrder Order { get; }\n}\nvar app = new AppServices();",
+  "post_text": "Day 29/30 \u2014 Source-Generated Dependency Injection Container (.NET & C#)\n\n.NET 10 introduces compile-time service resolution, eliminating traditional container overhead and reflection during startup.\n\n\u2022 **Container Generation:** Resolves dependency graphs during compilation via C# source generators.\n\u2022 **Memory Profile:** Removes runtime expression tree compilation and cuts Gen0 heap allocations.\n\u2022 **Cold Start:** Instantly initializes DI wiring without scanning assemblies at runtime.\n\nWatch out: Open generics require explicit registration hints since analyzers cannot infer unknown types.\n\nHow do you handle container validation in CI pipelines?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "### Production Context\n\nTraditional dependency injection containers in .NET rely heavily on reflection, expression trees, and dynamic IL emission during startup. While flexible, this approach generates Gen0 heap allocations, incurs CPU cycles during assembly scanning, and slows down cold starts in serverless functions or containerized microservices.\n\n.NET 10 introduces a source-generated dependency injection container that shifts service graph resolution entirely to compile time. By analyzing service registrations during the build, the C# compiler generates direct instantiation code with zero runtime reflection and zero dynamic emission.\n\n### Before\n\n```csharp\nvar services = new ServiceCollection();\nservices.AddTransient<IOrderService, OrderService>();\nservices.AddSingleton<IDbConnection, SqlConnection>();\nvar provider = services.BuildServiceProvider();\nvar svc = provider.GetRequiredService<IOrderService>();\n```\n\n### After\n\n```csharp\n[ServiceCollection]\npublic partial class AppServiceContainer\n{\n    public partial IOrderService OrderService { get; }\n    public partial IDbConnection DbConnection { get; }\n}\n\nvar container = new AppServiceContainer();\nvar svc = container.OrderService;\n```\n\n### Why It Matters\n\n\u2022 **Zero Reflection:** Eliminates runtime type inspection, reducing CPU overhead during application initialization.\n\u2022 **No Dynamic Emit:** Bypasses expression tree compilation, reducing dynamic memory usage and JIT warmup costs.\n\u2022 **Instant Cold Start:** Container wiring is fully pre-calculated by the compiler, speeding up container spin-up times in Kubernetes.\n\n### Watch Out\n\nOpen generics and keyed services require careful attribute configuration since source generators need explicit type tokens to resolve the dependency graph statically at compile time.\n\n### Discussion\n\nHow do you currently validate your dependency injection container during CI pipelines?",
+  "track": "dotnet",
+  "day": 29,
+  "dynamic": false
+}
