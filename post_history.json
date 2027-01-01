@@ -24,5 +24,6 @@
   "Null-Forgiving Pattern Matching Diagnostics in C# 14 / .NET 10",
   "Garbage Collector Regional Memory Allocation in .NET 11",
   "Expression-Bodied Local Functions with Spans in C# 14 / .NET 10",
-  "Hardware Intrinsics for Post-Quantum Cryptography in .NET 11"
+  "Hardware Intrinsics for Post-Quantum Cryptography in .NET 11",
+  "Zero-Copy HTTP/3 Framing Pipelines in .NET 10/11"
 ]

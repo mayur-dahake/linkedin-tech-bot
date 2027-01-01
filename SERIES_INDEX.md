@@ -5,7 +5,7 @@
 | Day | Topic | Article | Published |
 | :--- | :--- | :--- | :--- |
 | :--- | :--- | :--- | :--- |
-| Day 27 | Hardware Intrinsics for Post-Quantum Cryptography in .NET 11 | [Read on Dev.to](https://dev.to/maayurdahake/hardware-intrinsics-for-post-quantum-cryptography-in-net-11-2h03) | 2026-12-29 |
+| Day 28 | Zero-Copy HTTP/3 Framing Pipelines in .NET 10/11 | [Read on Dev.to](https://dev.to/maayurdahake/zero-copy-http3-framing-pipelines-in-net-1011-11b6) | 2027-01-01 |
 
 ## Angular
 
