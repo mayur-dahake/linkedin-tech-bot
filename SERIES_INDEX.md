@@ -5,7 +5,7 @@
 | Day | Topic | Article | Published |
 | :--- | :--- | :--- | :--- |
 | :--- | :--- | :--- | :--- |
-| Day 28 | Zero-Copy HTTP/3 Framing Pipelines in .NET 10/11 | [Read on Dev.to](https://dev.to/maayurdahake/zero-copy-http3-framing-pipelines-in-net-1011-11b6) | 2027-01-01 |
+| Day 29 | Source-Generated Dependency Injection Container in .NET 10 | [Read on Dev.to](https://dev.to/maayurdahake/source-generated-dependency-injection-container-in-net-10-1nkg) | 2027-01-02 |
 
 ## Angular
 
