@@ -1,31 +1,31 @@
 {
-  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 29",
-  "title": "Source-Generated Dependency Injection Container in .NET 10",
-  "headline_line1": "Eliminate runtime reflection overhead",
-  "headline_accent": "with compile time service resolution.",
-  "subtitle": "Achieve zero reflection, zero runtime emit, and instant cold starts.",
-  "pill_tag": "SourceGen DI",
-  "pill_badge": "NET 10",
-  "code_filename": "Program.cs",
+  "series_badge": "30 DAYS OF HIDDEN .NET & C# GEMS  \u2022  DAY 30",
+  "title": "C# 15 Exhaustive Domain Guard Enforcements in .NET 11",
+  "headline_line1": "Catch unhandled domain states",
+  "headline_accent": "at compile time with exhaustive patterns.",
+  "subtitle": "Enforcing domain guard completeness natively across complex business rule match expressions.",
+  "pill_tag": "Discriminated Unions",
+  "pill_badge": "NET 11",
+  "code_filename": "DomainGuard.cs",
   "card_highlights": [
     {
       "stat": "0",
-      "label": "Runtime reflection overhead"
+      "label": "Runtime match exceptions"
     },
     {
-      "stat": "0 KB",
-      "label": "Dynamic IL emission memory"
+      "stat": "100%",
+      "label": "Exhaustive state coverage"
     },
     {
-      "stat": "Instant",
-      "label": "Cold start container bootstrap"
+      "stat": "Zero",
+      "label": "Uncaught edge cases"
     }
   ],
-  "bad_code": "var provider = services\n    .AddTransient<IOrder, Order>()\n    .BuildServiceProvider();\nvar svc = provider.GetRequiredService<IOrder>();",
-  "good_code": "[ServiceCollection]\npublic partial class AppServices\n{\n    public partial IOrder Order { get; }\n}\nvar app = new AppServices();",
-  "post_text": "Day 29/30 \u2014 Source-Generated Dependency Injection Container (.NET & C#)\n\n.NET 10 introduces compile-time service resolution, eliminating traditional container overhead and reflection during startup.\n\n\u2022 **Container Generation:** Resolves dependency graphs during compilation via C# source generators.\n\u2022 **Memory Profile:** Removes runtime expression tree compilation and cuts Gen0 heap allocations.\n\u2022 **Cold Start:** Instantly initializes DI wiring without scanning assemblies at runtime.\n\nWatch out: Open generics require explicit registration hints since analyzers cannot infer unknown types.\n\nHow do you handle container validation in CI pipelines?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
-  "devto_markdown": "### Production Context\n\nTraditional dependency injection containers in .NET rely heavily on reflection, expression trees, and dynamic IL emission during startup. While flexible, this approach generates Gen0 heap allocations, incurs CPU cycles during assembly scanning, and slows down cold starts in serverless functions or containerized microservices.\n\n.NET 10 introduces a source-generated dependency injection container that shifts service graph resolution entirely to compile time. By analyzing service registrations during the build, the C# compiler generates direct instantiation code with zero runtime reflection and zero dynamic emission.\n\n### Before\n\n```csharp\nvar services = new ServiceCollection();\nservices.AddTransient<IOrderService, OrderService>();\nservices.AddSingleton<IDbConnection, SqlConnection>();\nvar provider = services.BuildServiceProvider();\nvar svc = provider.GetRequiredService<IOrderService>();\n```\n\n### After\n\n```csharp\n[ServiceCollection]\npublic partial class AppServiceContainer\n{\n    public partial IOrderService OrderService { get; }\n    public partial IDbConnection DbConnection { get; }\n}\n\nvar container = new AppServiceContainer();\nvar svc = container.OrderService;\n```\n\n### Why It Matters\n\n\u2022 **Zero Reflection:** Eliminates runtime type inspection, reducing CPU overhead during application initialization.\n\u2022 **No Dynamic Emit:** Bypasses expression tree compilation, reducing dynamic memory usage and JIT warmup costs.\n\u2022 **Instant Cold Start:** Container wiring is fully pre-calculated by the compiler, speeding up container spin-up times in Kubernetes.\n\n### Watch Out\n\nOpen generics and keyed services require careful attribute configuration since source generators need explicit type tokens to resolve the dependency graph statically at compile time.\n\n### Discussion\n\nHow do you currently validate your dependency injection container during CI pipelines?",
+  "bad_code": "OrderStatus status = GetStatus();\nstring res = status switch {\n    OrderStatus.Pending => \"Wait\",\n    _ => \"Unknown\"\n};",
+  "good_code": "OrderStatus status = GetStatus();\nstring res = status switch {\n    OrderStatus.Pending => \"Wait\",\n    OrderStatus.Active => \"Run\",\n    OrderStatus.Closed => \"Done\"\n};",
+  "post_text": "Day 30/30 \u2014 C# 15 Exhaustive Domain Guard Enforcements (.NET & C#)\n\nC# 15 introduces native domain guard enforcements that fail compilation when switch expressions skip valid state variants.\n\n\u2022 **Compiler Guard:** Eliminates hidden default discards that mask missing business states.\n\u2022 **Memory Profile:** Resolves union states inline without extra heap boxing overhead.\n\u2022 **Refactoring Safety:** Flags unhandled branches immediately when adding new domain entities.\n\nWatch out: Adding a new union member will break compilation everywhere it is consumed until updated.\n\nHow do you handle domain validation in your codebase?\n\n#DotNet #CSharp #Performance #BackendDevelopment #SoftwareEngineering",
+  "devto_markdown": "### Production Context\n\nHandling domain state transitions safely is a persistent challenge in enterprise .NET applications. Historically, missing a newly added domain state in a switch expression meant falling into a catch-all default branch, resulting in silent failures or runtime exceptions deep inside business logic.\n\nWith the introduction of C# 15 and .NET 11, exhaustive domain guard enforcements bring strict compile-time verification to domain models. The compiler now tracks every possible variant of your types, forcing your match expressions to be fully exhaustive without relying on default discards.\n\n### Before\n\n```csharp\nOrderStatus status = GetStatus();\nstring res = status switch {\n    OrderStatus.Pending => \"Wait\",\n    _ => \"Unknown\"\n};\n```\n\n### After\n\n```csharp\nOrderStatus status = GetStatus();\nstring res = status switch {\n    OrderStatus.Pending => \"Wait\",\n    OrderStatus.Active => \"Run\",\n    OrderStatus.Closed => \"Done\"\n};\n```\n\n### Why it matters\n\n\u2022 **Compiler Guard:** Eliminates hidden default discards that mask missing business states during domain evolution.\n\u2022 **Memory Profile:** Resolves union states inline without introducing extra heap boxing or allocation overhead.\n\u2022 **Refactoring Safety:** Flags unhandled branches immediately across the solution when adding new domain entities.\n\n### Watch out\n\nAdding a new union member will break compilation everywhere it is consumed until every match expression is explicitly updated to handle the new variant.\n\n### Peer Question\n\nHow do you currently handle domain validation and state coverage across your microservices?",
   "track": "dotnet",
-  "day": 29,
+  "day": 30,
   "dynamic": false
 }
